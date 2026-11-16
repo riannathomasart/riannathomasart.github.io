@@ -7,12 +7,12 @@
 :root {
   color-scheme: light;   /* the site is light-only now */
 
-  /* "Cosy cottage" palette: toasted cream, ember brown and moss green */
-  --bg:        #efe2c8;  /* toasted cream */
-  --bg-sunk:   #e6d4b2;  /* recessed panels: video, portrait */
+  /* "Cosy cottage" palette: warm off-white, ember brown and moss green */
+  --bg:        #faf5ec;  /* warm off-white */
+  --bg-sunk:   #f0e6d4;  /* recessed panels: video, portrait */
   --fg:        #3a2716;  /* dark walnut - all body text */
   --fg-muted:  #5a4330;
-  --header-bg: #efe2c8;  /* matches the page, for the sticky header */
+  --header-bg: #faf5ec;  /* matches the page, for the sticky header */
   --line:      #c4a57c;  /* light wood */
   --line-strong: #8a5a34;/* dark wood - artwork frames */
   --accent:    #7a3f22;  /* ember */
