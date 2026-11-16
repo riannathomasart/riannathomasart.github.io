@@ -523,9 +523,9 @@ body.lb-open { overflow: hidden; }
   list-style: none;
 }
 
-/* Same white mount as the artwork thumbnails: the source photos are square
-   with white padding baked in, so letterboxing disappears into the mount
-   instead of showing as grey bars. */
+/* Same arched mount as the artwork thumbnails. The Matterworks photos had
+   white padding baked in; it was trimmed off on Nov 16, 2026 so they fill
+   the arch like the rest. */
 .photos li {
   position: relative;
   width: 100%;
@@ -539,13 +539,21 @@ body.lb-open { overflow: hidden; }
 @supports (aspect-ratio: 1 / 1) {
   .photos li { padding-top: 0; aspect-ratio: 1 / 1; }
 }
+/* Project photos fill the whole arch, trimmed to its shape. The full,
+   uncropped photo still opens in the lightbox. */
 .photos img {
   position: absolute;
-  /* Inset enough that the arch never clips the corners of the photo. */
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+/* Graphics with words or several works in them (the exhibition poster and
+   the collage) are shown whole instead, inset so the arch never clips them. */
+.photos img.keep-whole {
   top: 14%; left: 10%;
   width: 80%; height: 80%;
   object-fit: contain;
-  object-position: center;
 }
 
 /* main.js wraps each photo in this button so it opens in the lightbox. Its
