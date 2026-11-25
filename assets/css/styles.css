@@ -112,7 +112,7 @@ a:hover { text-decoration-color: var(--accent); }
   margin: 0 0 1.1rem;
 }
 .hero-lede {
-  max-width: 46ch; margin: 0;
+  max-width: 60ch; margin: 0;
   color: var(--fg-muted); font-size: 0.82rem;
   letter-spacing: 0.01em;
 }
@@ -144,18 +144,21 @@ a:hover { text-decoration-color: var(--accent); }
   font: inherit; cursor: pointer;
 }
 
-/* The oak moulding is a photo of a real frame (from Pixabay, free to use),
-   stretched around each artwork with border-image. The plain border colour
+/* The oak frame, used on the gallery wall and the project pages. The
+   moulding is a photo of a real frame (from Pixabay, free to use),
+   stretched around each piece with border-image. The plain border colour
    is a fallback. background-clip keeps the white mount from showing through
    the frame's soft outer edge as a thin white line. */
-.card-frame {
-  display: block;
+.card-frame, .photos li, .project-thumb, .video {
   border: 16px solid #6b4a32;
   border-image: url("../../images/frame-oak.webp") 71 stretch;
-  background: var(--mount);
   background-clip: padding-box;
-  padding: 7%;   /* the white mount around the art */
   box-shadow: 0 10px 18px -8px rgba(58, 39, 22, 0.45), 0 2px 3px rgba(58, 39, 22, 0.2);
+}
+.card-frame {
+  display: block;
+  background: var(--mount);
+  padding: 7%;   /* the white mount around the art */
   transition: transform 300ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .card-frame img {
@@ -186,9 +189,11 @@ a:hover { text-decoration-color: var(--accent); }
 
 /* ---------- footer ---------- */
 
+/* No dividing line: every page ends with Contact, which runs straight
+   into the footer. */
+#contact { padding-bottom: 0.25rem; }
 .site-footer {
-  border-top: 1px solid var(--line);
-  padding-block: 2rem;
+  padding-block: 0 2rem;
   color: var(--fg-muted); font-size: 0.85rem;
 }
 .footer-inner {
@@ -197,12 +202,8 @@ a:hover { text-decoration-color: var(--accent); }
   gap: 0.5rem 1.5rem;
 }
 .footer-inner p { margin: 0; }
-.footer-socials { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; }
-.footer-socials a { padding-block: 0.55rem; }   /* comfortable touch target */
-
 /* Inline SVG marks sitting before each link label. `currentColor` keeps them
    the same black as the text, and `em` sizing keeps them in proportion. */
-.footer-socials a,
 .socials a {
   display: inline-flex; align-items: center; gap: 0.45em;
 }
@@ -282,7 +283,7 @@ body.lb-open { overflow: hidden; }
 
 .about-body p:first-child { margin-top: 0; }
 
-.about-body .lead {
+.lead {
   font-family: var(--font-display);
   font-size: clamp(1.15rem, 2vw, 1.4rem);
   line-height: 1.5;
@@ -328,8 +329,7 @@ body.lb-open { overflow: hidden; }
 @media (min-width: 620px) {
   .cv-row { grid-template-columns: 7.5rem minmax(0, 1fr); }
 }
-.cv-row + .cv-row,
-.linklist li + li {
+.cv-row + .cv-row {
   border-top: 1px solid var(--line);   /* fallback where color-mix is missing */
   border-top-color: color-mix(in srgb, var(--line) 55%, transparent);
 }
@@ -350,29 +350,46 @@ body.lb-open { overflow: hidden; }
 }
 .cv-bullets li { margin-bottom: 0.25rem; max-width: 66ch; }
 
-/* ---------- link lists (project pages) ---------- */
-
-.linklist { list-style: none; margin: 0; padding: 0; max-width: 62ch; }
-.linklist li {
-  display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; align-items: baseline;
-  padding-block: 0.7rem;
-}
-.linklist a { font-family: var(--font-display); font-size: 1.02rem; }
-.linklist span { font-size: 0.9rem; }
-
 /* ---------- projects index ---------- */
 
 .projects { padding-bottom: clamp(3rem, 8vw, 5rem); }
 
+/* Year, a small oak-framed photo, then the text. On phones the photo sits to
+   the left, with the year above the text. */
 .project {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.3rem 2rem;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  grid-template-areas: "thumb year" "thumb body";
+  gap: 0.3rem 1.25rem;
   border-top: 1px solid var(--line);
   padding-block: clamp(1.75rem, 4vw, 2.5rem);
 }
 @media (min-width: 720px) {
-  .project { grid-template-columns: 7.5rem minmax(0, 1fr); }
+  .project {
+    grid-template-columns: 7.5rem 8.5rem minmax(0, 1fr);
+    grid-template-areas: "year thumb body";
+    column-gap: 2rem;
+  }
+}
+.project-year { grid-area: year; }
+.project-body { grid-area: body; }
+.project-thumb {
+  grid-area: thumb; align-self: start;
+  display: block;
+  aspect-ratio: 4 / 5;
+  border-width: 10px;
+  background: var(--mount);
+  padding: 9%;   /* the white mount */
+  transition: transform 300ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.project-thumb.square { aspect-ratio: 1 / 1; }   /* for a square image, such as ARTXV's logo */
+.project-thumb img {
+  width: 100%; height: 100%; object-fit: cover;
+  box-shadow: 0 0 0 1px rgba(58, 39, 22, 0.12);
+}
+.project-thumb:hover { transform: translateY(-3px); }
+@media (max-width: 719px) {
+  .project-thumb { border-width: 7px; }
 }
 
 .project-year {
@@ -402,25 +419,99 @@ body.lb-open { overflow: hidden; }
   position: relative;
   aspect-ratio: 16 / 9;
   background: var(--bg-sunk);
-  border: 4px double var(--line-strong);
-  border-radius: var(--radius);
-  overflow: hidden;
-  margin-bottom: 1rem;
-  max-width: 900px;
 }
 .video iframe {
   position: absolute; top: 0; left: 0;
   width: 100%; height: 100%; border: 0;
 }
 
-/* ---------- lead "watch" link + captioned video ---------- */
+/* ---------- "watch" link + captioned video ---------- */
 
-.watch { font-family: var(--font-display); font-size: 1.05rem; margin-top: 0; }
+.watch { font-family: var(--font-display); font-size: 1.05rem; }
 
-.video-figure { margin: 1.75rem 0 0; }
+.video-figure { margin: 0; }
 .video-figure figcaption {
   margin-top: 0.5rem;
   font-size: 0.85rem;
+}
+
+/* ---------- photo grids on project pages ---------- */
+
+.photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Each photo hangs in a thinner oak frame (see .card-frame) with a white
+   mount. */
+.photos li {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  background: var(--mount);
+  border-width: 10px;
+}
+/* Photos are cropped square inside the mount. The full, uncropped photo
+   still opens in the lightbox. */
+.photos img {
+  position: absolute;
+  top: 8%; left: 8%;
+  width: 84%; height: 84%;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px rgba(58, 39, 22, 0.12);
+}
+/* Graphics with words or several works in them (the exhibition poster and
+   the collage) are shown whole instead. */
+.photos img.keep-whole { object-fit: contain; box-shadow: none; }
+
+/* main.js wraps each photo in this button so it opens in the lightbox. Its
+   size is pinned to the cell, never left to the button's contents - Safari
+   would shrink it to nothing (see .card). The image stays positioned inside
+   it exactly as before. */
+.photo-open {
+  position: absolute; top: 0; left: 0;
+  width: 100%; height: 100%;
+  border: 0; padding: 0; margin: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+/* Draw the focus ring just inside the frame. */
+.photo-open:focus-visible { outline-offset: -3px; }
+
+/* ---------- project pages: text beside media ---------- */
+
+/* The write-up and facts sit beside the video and photos in one section,
+   so the whole project is in view with little scrolling. Below 900px wide
+   they stack, text first. */
+.project-detail {
+  display: grid;
+  gap: clamp(1.75rem, 4vw, 3rem);
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .project-detail { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+}
+.project-text > :first-child { margin-top: 0; }
+.project-text * + h2 { margin-top: 2rem; }
+.project-text .facts { margin-top: 1.5rem; padding-top: 1.25rem; }
+.project-media { display: grid; gap: 1.25rem; }
+.project-media .photos {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+/* Many photos: four across, with the first (the poster) at double size so
+   the grid comes out even. */
+.project-media .photos-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.project-media .photos-featured { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.photos-featured li:first-child { grid-column: span 2; grid-row: span 2; border-width: 16px; }
+
+/* Phones: thinner frames on the small photos and the video. */
+@media (max-width: 700px) {
+  .photos li { border-width: 7px; }
+  .photos-featured li:first-child, .video { border-width: 11px; }
 }
 
 /* ---------- phones ---------- */
@@ -438,62 +529,12 @@ body.lb-open { overflow: hidden; }
   .lb-figure img { max-height: 62vh; }
 }
 
-/* ---------- photo grids on project pages ---------- */
-
-.photos {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
-  gap: var(--gap);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* An arched, double-wood frame around each photo. */
-.photos li {
-  position: relative;
-  aspect-ratio: 1 / 1;
-  background: var(--mount);
-  border: 4px double var(--line-strong);
-  border-radius: 46% 46% var(--radius) var(--radius) / 28% 28% var(--radius) var(--radius);
-  overflow: hidden;
-}
-/* Project photos fill the whole arch, trimmed to its shape. The full,
-   uncropped photo still opens in the lightbox. */
-.photos img {
-  position: absolute;
-  top: 0; left: 0;
-  width: 100%; height: 100%;
-  object-fit: cover;
-}
-/* Graphics with words or several works in them (the exhibition poster and
-   the collage) are shown whole instead, inset so the arch never clips them. */
-.photos img.keep-whole {
-  top: 14%; left: 10%;
-  width: 80%; height: 80%;
-  object-fit: contain;
-}
-
-/* main.js wraps each photo in this button so it opens in the lightbox. Its
-   size is pinned to the cell, never left to the button's contents - Safari
-   would shrink it to nothing (see .card). The image stays positioned inside
-   it exactly as before. */
-.photo-open {
-  position: absolute; top: 0; left: 0;
-  width: 100%; height: 100%;
-  border: 0; padding: 0; margin: 0;
-  background: transparent;
-  cursor: zoom-in;
-}
-/* The cell clips overflow, so draw the focus ring inside the edge. */
-.photo-open:focus-visible { outline-offset: -3px; }
-
 /* ---------- discourage saving images ---------- */
 
 /* No long-press "Save Image" menu on iPhone and iPad, no dragging the file
    out, no selecting it. Clicks pass through to the button around each image.
    main.js blocks the right-click menu. None of this stops a screenshot. */
-.grid img, .photos img, .lightbox img {
+.grid img, .photos img, .project-thumb img, .lightbox img {
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;

@@ -9,6 +9,7 @@ the page frame (head, header, footer) across the pages.
 ```
 _layouts/default.html  the frame every page shares: head, header, footer, scripts
 _includes/header.html  the header and nav
+_includes/contact.html the Contact section, shown at the bottom of every page
 _includes/footer.html  the footer
 _config.yml            Jekyll settings
 index.html             home - hero, gallery wall, contact
@@ -30,7 +31,7 @@ tools/preview.sh       local preview
 Each page starts with a few settings between `---` lines (its title,
 description and which nav item to highlight; the layout's opening comment
 lists them all), followed by that page's own content. To change the nav or
-footer, edit the file in `_includes/` once. The social icons live once in
+footer or the Contact section, edit the file in `_includes/` once. The social icons live once in
 `images/icons.svg`.
 
 To add a page, copy a short one such as `projects.html`, change its settings
@@ -84,6 +85,16 @@ done
 
 Photos by other people, such as the exhibition shots, are not marked.
 
+## Project thumbnails
+
+Each project on `projects.html` has a small oak-framed photo, a cut-down copy
+named `images/thumb-<page>.jpg` (about 400 to 600px; ARTXV's is its logo).
+To make one:
+
+```bash
+sips --resampleWidth 400 -s format jpeg -s formatOptions 70 images/photo.jpg --out images/thumb-artxv.jpg
+```
+
 ## Previewing locally
 
 ```bash
@@ -110,4 +121,6 @@ to bump by hand.
   Google Fonts.
 - The home page frames are `images/frame-oak.webp`, a photo of a real frame
   from Pixabay (free to use, no credit needed), stretched around each artwork
-  with CSS `border-image`. Project photos sit in arched double-wood frames.
+  with CSS `border-image`. Project photos, videos and the Projects page
+  thumbnails use the same frame (add `class="square"` to a thumbnail for a
+  square image).

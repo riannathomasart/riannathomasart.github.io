@@ -16,11 +16,11 @@
   /* ---------- discourage saving images ---------- */
 
   // No right-click menu and no dragging the file out, on the gallery, the
-  // photo grids and the lightbox. The CSS adds the rest: no long-press
+  // photo grids, the project thumbnails and the lightbox. The CSS adds the rest: no long-press
   // "Save Image" on phones. This only removes the one-click routes - a
   // screenshot or the browser's developer tools still get the picture.
   function guard(e) {
-    if (e.target.closest && e.target.closest(".grid, .photos, .lightbox")) e.preventDefault();
+    if (e.target.closest && e.target.closest(".grid, .photos, .project-thumb, .lightbox")) e.preventDefault();
   }
   document.addEventListener("contextmenu", guard);
   document.addEventListener("dragstart", guard);
@@ -129,12 +129,13 @@
   Array.prototype.forEach.call(photoGrids, function (gridEl) {
     var imgs = Array.prototype.slice.call(gridEl.querySelectorAll("img"));
     var list = imgs.map(function (img) {
+      // data-credit="Name" shows "Photo: Name"; data-caption shows its text as is.
       var credit = img.getAttribute("data-credit");
       return {
         src:    img.getAttribute("src"),
         srcset: img.getAttribute("srcset"),
         alt:    img.alt,
-        meta:   credit ? "Photo: " + credit : ""
+        meta:   img.getAttribute("data-caption") || (credit ? "Photo: " + credit : "")
       };
     });
 
@@ -203,7 +204,7 @@
     grid.appendChild(card);
   });
 
-  // Arriving at index.html#contact from another page, the browser jumps to the
+  // Arriving at index.html#contact (say from a saved link), the browser jumps to the
   // anchor before this script has built the gallery - which then pushes the
   // target hundreds of pixels further down. Re-aim once the cards are in.
   var target = location.hash && document.getElementById(location.hash.slice(1));
