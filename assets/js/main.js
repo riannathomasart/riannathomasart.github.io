@@ -10,7 +10,6 @@
 (function () {
   "use strict";
 
-  // Runs everywhere.
   var yearEl = document.getElementById("year");
   if (yearEl) yearEl.textContent = new Date().getFullYear();
 
@@ -20,23 +19,17 @@
   // photo grids and the lightbox. The CSS adds the rest: no long-press
   // "Save Image" on phones. This only removes the one-click routes - a
   // screenshot or the browser's developer tools still get the picture.
-  var GUARDED = ".grid, .photos, .lightbox";
-
-  function guarded(target) {
-    return target && target.closest && target.closest(GUARDED);
+  function guard(e) {
+    if (e.target.closest && e.target.closest(".grid, .photos, .lightbox")) e.preventDefault();
   }
-  document.addEventListener("contextmenu", function (e) {
-    if (guarded(e.target)) e.preventDefault();
-  });
-  document.addEventListener("dragstart", function (e) {
-    if (guarded(e.target)) e.preventDefault();
-  });
+  document.addEventListener("contextmenu", guard);
+  document.addEventListener("dragstart", guard);
 
   /* ---------- lightbox ---------- */
 
   // One viewer for both the artworks and the project photos. It shows a
   // list of items - { src, srcset, alt, title, meta } - and steps through
-  // them. index.html carries its markup; other pages get it built on first use.
+  // them. Its markup is built on first use.
 
   var lb, lbImg, lbCaption, lbClose;
   var items = [];
@@ -44,31 +37,27 @@
   var lastFocused = null;
 
   function setUpLightbox(noun) {
-    if (lb) return;   // already wired
-    lb = document.getElementById("lightbox");
-    if (!lb) {
-      lb = document.createElement("div");
-      lb.className = "lightbox";
-      lb.id = "lightbox";
-      lb.setAttribute("role", "dialog");
-      lb.setAttribute("aria-modal", "true");
-      lb.setAttribute("aria-label", noun.charAt(0).toUpperCase() + noun.slice(1) + " viewer");
-      lb.hidden = true;
-      lb.innerHTML =
-        '<button class="lb-btn lb-close" id="lb-close" aria-label="Close">&times;</button>' +
-        '<button class="lb-btn lb-prev" id="lb-prev" aria-label="Previous ' + noun + '">&#8249;</button>' +
-        '<button class="lb-btn lb-next" id="lb-next" aria-label="Next ' + noun + '">&#8250;</button>' +
-        '<figure class="lb-figure"><img id="lb-img" src="" alt=""><figcaption id="lb-caption"></figcaption></figure>';
-      document.body.appendChild(lb);
-    }
+    if (lb) return;   // already built
+    lb = document.createElement("div");
+    lb.className = "lightbox";
+    lb.setAttribute("role", "dialog");
+    lb.setAttribute("aria-modal", "true");
+    lb.setAttribute("aria-label", noun.charAt(0).toUpperCase() + noun.slice(1) + " viewer");
+    lb.hidden = true;
+    lb.innerHTML =
+      '<button class="lb-btn lb-close" aria-label="Close">&times;</button>' +
+      '<button class="lb-btn lb-prev" aria-label="Previous ' + noun + '">&#8249;</button>' +
+      '<button class="lb-btn lb-next" aria-label="Next ' + noun + '">&#8250;</button>' +
+      '<figure class="lb-figure"><img src="" alt=""><figcaption></figcaption></figure>';
+    document.body.appendChild(lb);
 
-    lbImg     = document.getElementById("lb-img");
-    lbCaption = document.getElementById("lb-caption");
-    lbClose   = document.getElementById("lb-close");
+    lbImg     = lb.querySelector("img");
+    lbCaption = lb.querySelector("figcaption");
+    lbClose   = lb.querySelector(".lb-close");
 
     lbClose.addEventListener("click", closeLightbox);
-    document.getElementById("lb-prev").addEventListener("click", function () { show(index - 1); });
-    document.getElementById("lb-next").addEventListener("click", function () { show(index + 1); });
+    lb.querySelector(".lb-prev").addEventListener("click", function () { show(index - 1); });
+    lb.querySelector(".lb-next").addEventListener("click", function () { show(index + 1); });
 
     // Clicking the backdrop (but not the image or buttons) closes.
     lb.addEventListener("click", function (e) {
@@ -84,7 +73,6 @@
   }
 
   function show(i) {
-    if (!items.length) return;
     index = (i + items.length) % items.length;   // wrap both ways
     var item = items[index];
 
@@ -123,137 +111,107 @@
     if (lastFocused) lastFocused.focus();
   }
 
+  // Wrap an element in a button that opens the lightbox at item i. Buttons
+  // open by click or keyboard.
+  function opener(className, list, i) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = className;
+    btn.addEventListener("click", function () { openLightbox(list, i); });
+    return btn;
+  }
+
   /* ---------- photo grids (project pages) ---------- */
 
   var photoGrids = document.querySelectorAll(".photos");
-  if (photoGrids.length) {
-    setUpLightbox("photo");
+  if (photoGrids.length) setUpLightbox("photo");
 
-    Array.prototype.forEach.call(photoGrids, function (gridEl) {
-      var imgs = gridEl.querySelectorAll("img");
-      var list = Array.prototype.map.call(imgs, function (img) {
-        var credit = img.getAttribute("data-credit");
-        return {
-          src:    img.getAttribute("src"),
-          srcset: img.getAttribute("srcset"),
-          alt:    img.alt,
-          meta:   credit ? "Photo: " + credit : ""
-        };
-      });
-
-      // Wrap each photo in a button so it opens by click or keyboard. The
-      // button's name comes from the image's alt text.
-      Array.prototype.forEach.call(imgs, function (img, i) {
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "photo-open";
-        btn.addEventListener("click", function () { openLightbox(list, i); });
-        img.parentNode.insertBefore(btn, img);
-        btn.appendChild(img);
-      });
+  Array.prototype.forEach.call(photoGrids, function (gridEl) {
+    var imgs = Array.prototype.slice.call(gridEl.querySelectorAll("img"));
+    var list = imgs.map(function (img) {
+      var credit = img.getAttribute("data-credit");
+      return {
+        src:    img.getAttribute("src"),
+        srcset: img.getAttribute("srcset"),
+        alt:    img.alt,
+        meta:   credit ? "Photo: " + credit : ""
+      };
     });
-  }
 
-  /* ---------- artwork gallery (home page) ---------- */
+    // The button's accessible name comes from the image's alt text.
+    imgs.forEach(function (img, i) {
+      var btn = opener("photo-open", list, i);
+      img.parentNode.insertBefore(btn, img);
+      btn.appendChild(img);
+    });
+  });
 
-  var works = Array.isArray(window.ARTWORKS) ? window.ARTWORKS.slice() : [];
-  var grid  = document.getElementById("grid");
-  var empty = document.getElementById("empty");
+  /* ---------- artwork gallery wall (home page) ---------- */
 
-  if (!grid || !empty) return;   // not the gallery page
+  var grid = document.getElementById("grid");
+  if (!grid || !window.ARTWORKS) return;   // not the gallery page
 
   setUpLightbox("artwork");
 
-  /* ---------- helpers ---------- */
+  var works = window.ARTWORKS;
 
-  // "Oil on canvas · 60 × 80 cm"
+  // The lightbox always shows the full 1600px file, so no srcset here.
   // Years are kept in artworks.js but hidden for now. To show them again,
-  // put work.year back at the start of this list.
-  function metaOf(work) {
-    return [work.medium, work.size].filter(Boolean).join(" · ");
-  }
-
-  function altOf(work) {
-    return work.alt || work.title || "Artwork";
-  }
-
-  // Each artwork ships in two sizes: "name.jpg" and "name-800.jpg". Hand the
-  // browser both so phones don't download the full-size file.
-  function smallOf(src) {
-    return src.replace(/\.jpg$/i, "-800.jpg");
-  }
-
-  // No srcset here: the lightbox always shows the full 1600px file.
-  function itemOf(work) {
+  // put work.year back at the start of the meta list.
+  var lightboxItems = works.map(function (work) {
     return {
-      src:    work.src,
-      alt:    altOf(work),
-      title:  work.title || "Untitled",
-      meta:   metaOf(work)
+      src:   work.src,
+      alt:   work.alt || work.title,
+      title: work.title || "Untitled",
+      meta:  [work.medium, work.size].filter(Boolean).join(" · ")
     };
-  }
+  });
 
-  /* ---------- gallery wall ---------- */
+  // Each piece is a framed image only; its title and details appear in the
+  // lightbox. width, nudge and newRow in artworks.js shape the wall; the
+  // stylesheet turns it into two-up on phones.
+  works.forEach(function (work, i) {
+    if (work.newRow && i > 0) {
+      var brk = document.createElement("span");
+      brk.className = "row-break";
+      brk.setAttribute("aria-hidden", "true");
+      grid.appendChild(brk);
+    }
 
-  // Each piece is a framed image only. Its title and details appear in the
-  // lightbox when it is clicked. width, nudge and newRow in artworks.js
-  // shape the wall; the stylesheet turns it into two-up on phones.
-  function renderGrid(list) {
-    grid.textContent = "";
-    empty.hidden = list.length > 0;
-    var lightboxItems = list.map(itemOf);
+    var card = opener("card", lightboxItems, i);
+    card.setAttribute("aria-label", "View " + (work.title || "artwork") + " larger");
 
-    list.forEach(function (work, i) {
-      if (work.newRow && i > 0) {
-        var brk = document.createElement("span");
-        brk.className = "row-break";
-        brk.setAttribute("aria-hidden", "true");
-        grid.appendChild(brk);
-      }
+    // An explicit width, so Safari's centring of button contents can't
+    // shrink the card to nothing (see .card in styles.css).
+    card.style.width = (work.width || 180) + "px";
+    if (work.nudge) card.style.transform = "translateY(" + work.nudge + "px)";
 
-      var card = document.createElement("button");
-      card.className = "card";
-      card.type = "button";
-      card.setAttribute("aria-label", "View " + (work.title || "artwork") + " larger");
-      card.addEventListener("click", function () { openLightbox(lightboxItems, i); });
+    // Each artwork ships in two sizes, "name.jpg" and "name-800.jpg", so
+    // phones don't download the full-size file.
+    var img = document.createElement("img");
+    img.src = work.src;
+    img.srcset = work.src.replace(/\.jpg$/i, "-800.jpg") + " 800w, " + work.src + " 1600w";
+    img.sizes = "(max-width: 700px) 44vw, 240px";
+    img.alt = lightboxItems[i].alt;
+    img.loading = "lazy";
+    img.decoding = "async";
 
-      // An explicit width, so Safari's centring of button contents can't
-      // shrink the card to nothing (see .card in styles.css).
-      card.style.width = (work.width || 180) + "px";
-      if (work.nudge) card.style.transform = "translateY(" + work.nudge + "px)";
-
-      var frame = document.createElement("span");
-      frame.className = "card-frame";
-
-      var img = document.createElement("img");
-      img.src = work.src;
-      img.srcset = smallOf(work.src) + " 800w, " + work.src + " 1600w";
-      img.sizes = "(max-width: 700px) 44vw, 240px";
-      img.alt = altOf(work);
-      img.loading = "lazy";
-      img.decoding = "async";
-      frame.appendChild(img);
-
-      card.appendChild(frame);
-      grid.appendChild(card);
-    });
-  }
-
-  /* ---------- go ---------- */
-
-  renderGrid(works);
+    var frame = document.createElement("span");
+    frame.className = "card-frame";
+    frame.appendChild(img);
+    card.appendChild(frame);
+    grid.appendChild(card);
+  });
 
   // Arriving at index.html#contact from another page, the browser jumps to the
   // anchor before this script has built the gallery - which then pushes the
   // target hundreds of pixels further down. Re-aim once the cards are in.
-  if (location.hash) {
-    var target = document.getElementById(location.hash.slice(1));
-    if (target) {
-      // Instant, not smooth: a smooth scroll gets cancelled as lazy images
-      // settle. Run it again on load, once everything has its final size.
-      var jump = function () { target.scrollIntoView({ behavior: "auto" }); };
-      requestAnimationFrame(jump);
-      window.addEventListener("load", jump);
-    }
+  var target = location.hash && document.getElementById(location.hash.slice(1));
+  if (target) {
+    // Instant, not smooth: a smooth scroll gets cancelled as lazy images
+    // settle. Run it again on load, once everything has its final size.
+    var jump = function () { target.scrollIntoView({ behavior: "auto" }); };
+    requestAnimationFrame(jump);
+    window.addEventListener("load", jump);
   }
 })();

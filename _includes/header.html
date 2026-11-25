@@ -1,0 +1,12 @@
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="wordmark" href="index.html">Rianna&nbsp;Thomas - Art</a>
+    <nav class="nav" aria-label="Primary">
+      <a href="index.html"{% if page.nav == "work" %} aria-current="page"{% endif %}>Work</a>
+      <a href="about.html"{% if page.nav == "about" %} aria-current="page"{% endif %}>About</a>
+      <a href="cv.html"{% if page.nav == "cv" %} aria-current="page"{% endif %}>CV</a>
+      <a href="projects.html"{% if page.nav == "projects" %} aria-current="page"{% endif %}>Projects</a>
+      <a href="{% unless page.nav == "work" %}index.html{% endunless %}#contact">Contact</a>
+    </nav>
+  </div>
+</header>

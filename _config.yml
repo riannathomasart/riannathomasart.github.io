@@ -1,3 +1,15 @@
-theme: jekyll-theme-minimal
-title: Rianna's homepage
-description: Howdy
+# GitHub Pages builds the site with Jekyll when you push. The shared page
+# frame is _layouts/default.html, with _includes/header.html and footer.html.
+
+# Every page uses the shared frame.
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+
+# Files that are for working on the site, not for visitors.
+exclude:
+  - README.md
+  - tools
+  - Portfolio Site Handover.md
