@@ -14,8 +14,8 @@ artxv.html            ARTXV detail page, linked from projects.html
 explainer-hacks.html  Explainer Hacks detail page, linked from projects.html
 actually-autistic.html Actually Autistic exhibition page, linked from projects.html
 assets/css/styles.css all styling (design tokens live at the top)
-assets/js/artworks.js the gallery contents  <- edit this to add work
-assets/js/main.js     rendering, filters, lightbox
+assets/js/artworks.js the gallery contents and wall layout  <- edit this to add work
+assets/js/main.js     gallery wall, lightbox
 images/               artwork files, each at two sizes: name.jpg (1600px) and
                       name-800.jpg, served via srcset. paper.jpg and
                       paper-1000.jpg are the old background, now unused.
@@ -35,13 +35,20 @@ images/               artwork files, each at two sizes: name.jpg (1600px) and
   medium: "Oil on canvas",
   size: "60 × 80 cm",
   category: "Paintings",
-  alt: "A harbour under a low orange sky, boats in silhouette."
+  alt: "A harbour under a low orange sky, boats in silhouette.",
+  width: 180,
+  nudge: 0
 }
 ```
 
-Only `src` and `title` are required. `category` drives the filter buttons -
-the bar hides itself if everything shares one category. Order in the file is
-the order on the page.
+Only `src` and `title` are required. The home page hangs the works like a
+gallery wall in oak frames: order in the file is the order on the wall, left
+to right, row by row. `width` is the frame's width in pixels (about 160 to
+230, default 180), `nudge` hangs a piece a few pixels lower (positive) or
+higher (negative), and `newRow: true` starts a new row. The rows are 2, 3,
+5, 3, 2 to make a rounded shape, so a new piece usually means adjusting a
+row. Titles and media appear only in the enlarged view. On phones the wall
+becomes two pieces per row.
 
 Photos are loaded at full size, so resize them before committing - roughly
 1600px on the long edge is plenty, and keeps the page quick.
@@ -100,9 +107,9 @@ Then open <http://localhost:8000>.
   one token in `styles.css` to re-style every title at once.
 - The header and footer are duplicated across the seven pages - there's no
   templating. Edit a nav link in one place, edit it in all seven.
-- Thumbnails use `object-fit: contain` inside a padded white mount, so
-  landscape and portrait pieces both show whole rather than being cropped to
-  a common shape.
+- The oak frame is `images/frame-oak.webp`, a photo of a real frame from
+  Pixabay (free to use, no credit needed), stretched around each artwork
+  with CSS `border-image`.
 - Placeholder content still to replace: the "What we did" section on
   `artxv.html`, and the portrait photo and city on `about.html`.
 - The stylesheet and the two JS files carry `?v=` version parameters. Bump

@@ -1,6 +1,6 @@
 /* ---------------------------------------------------------------
-   Renders the gallery from window.ARTWORKS, wires up the category
-   filters and the lightbox. No build step, no dependencies.
+   Hangs the gallery wall from window.ARTWORKS and wires up the
+   lightbox. No build step, no dependencies.
 
    Loaded on every page. The home page has the artwork gallery; the
    project pages have photo grids (ul.photos) that open the same
@@ -156,22 +156,15 @@
 
   /* ---------- artwork gallery (home page) ---------- */
 
-  var works   = Array.isArray(window.ARTWORKS) ? window.ARTWORKS.slice() : [];
-  var grid    = document.getElementById("grid");
-  var filters = document.getElementById("filters");
-  var empty   = document.getElementById("empty");
+  var works = Array.isArray(window.ARTWORKS) ? window.ARTWORKS.slice() : [];
+  var grid  = document.getElementById("grid");
+  var empty = document.getElementById("empty");
 
-  if (!grid || !filters || !empty) return;   // not the gallery page
+  if (!grid || !empty) return;   // not the gallery page
 
   setUpLightbox("artwork");
 
-  var visible = works;   // current filtered list
-
   /* ---------- helpers ---------- */
-
-  function categoryOf(work) {
-    return work.category || "Other";
-  }
 
   // "Oil on canvas · 60 × 80 cm"
   // Years are kept in artworks.js but hidden for now. To show them again,
@@ -200,87 +193,55 @@
     };
   }
 
-  /* ---------- gallery ---------- */
+  /* ---------- gallery wall ---------- */
 
+  // Each piece is a framed image only. Its title and details appear in the
+  // lightbox when it is clicked. width, nudge and newRow in artworks.js
+  // shape the wall; the stylesheet turns it into two-up on phones.
   function renderGrid(list) {
     grid.textContent = "";
     empty.hidden = list.length > 0;
+    var lightboxItems = list.map(itemOf);
 
     list.forEach(function (work, i) {
+      if (work.newRow && i > 0) {
+        var brk = document.createElement("span");
+        brk.className = "row-break";
+        brk.setAttribute("aria-hidden", "true");
+        grid.appendChild(brk);
+      }
+
       var card = document.createElement("button");
       card.className = "card";
       card.type = "button";
       card.setAttribute("aria-label", "View " + (work.title || "artwork") + " larger");
-      card.addEventListener("click", function () { openLightbox(list.map(itemOf), i); });
+      card.addEventListener("click", function () { openLightbox(lightboxItems, i); });
 
-      var frame = document.createElement("div");
+      // An explicit width, so Safari's centring of button contents can't
+      // shrink the card to nothing (see .card in styles.css).
+      card.style.width = (work.width || 180) + "px";
+      if (work.nudge) card.style.transform = "translateY(" + work.nudge + "px)";
+
+      var frame = document.createElement("span");
       frame.className = "card-frame";
 
       var img = document.createElement("img");
       img.src = work.src;
       img.srcset = smallOf(work.src) + " 800w, " + work.src + " 1600w";
-      img.sizes = "(max-width: 700px) 92vw, (max-width: 1100px) 45vw, 320px";
+      img.sizes = "(max-width: 700px) 44vw, 240px";
       img.alt = altOf(work);
       img.loading = "lazy";
       img.decoding = "async";
       frame.appendChild(img);
 
-      var title = document.createElement("p");
-      title.className = "card-title";
-      title.textContent = work.title || "Untitled";
-
       card.appendChild(frame);
-      card.appendChild(title);
-
-      var meta = metaOf(work);
-      if (meta) {
-        var metaEl = document.createElement("p");
-        metaEl.className = "card-meta";
-        metaEl.textContent = meta;
-        card.appendChild(metaEl);
-      }
-
       grid.appendChild(card);
-    });
-  }
-
-  /* ---------- filters ---------- */
-
-  function renderFilters() {
-    var categories = [];
-    works.forEach(function (work) {
-      var c = categoryOf(work);
-      if (categories.indexOf(c) === -1) categories.push(c);
-    });
-
-    // A single category isn't worth a filter bar.
-    if (categories.length < 2) return;
-
-    ["All"].concat(categories).forEach(function (label) {
-      var btn = document.createElement("button");
-      btn.className = "filter";
-      btn.type = "button";
-      btn.textContent = label;
-      btn.setAttribute("aria-pressed", String(label === "All"));
-
-      btn.addEventListener("click", function () {
-        Array.prototype.forEach.call(filters.children, function (b) {
-          b.setAttribute("aria-pressed", String(b === btn));
-        });
-        visible = label === "All"
-          ? works
-          : works.filter(function (w) { return categoryOf(w) === label; });
-        renderGrid(visible);
-      });
-
-      filters.appendChild(btn);
     });
   }
 
   /* ---------- go ---------- */
 
-  renderFilters();
-  renderGrid(visible);
+  renderGrid(works);
 
   // Arriving at index.html#contact from another page, the browser jumps to the
   // anchor before this script has built the gallery - which then pushes the
