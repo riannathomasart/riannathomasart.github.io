@@ -15,15 +15,41 @@
 
   /* ---------- discourage saving images ---------- */
 
-  // No right-click menu and no dragging the file out, on the gallery, the
-  // photo grids, the project thumbnails and the lightbox. The CSS adds the rest: no long-press
-  // "Save Image" on phones. This only removes the one-click routes - a
-  // screenshot or the browser's developer tools still get the picture.
+  // No right-click menu and no dragging the file out. The CSS makes every
+  // image click-through, so the browser never finds an image under the
+  // pointer; this also covers the frames, the lightbox, and any image if the
+  // stylesheet fails to load. The CSS adds the rest: no long-press "Save
+  // Image" on phones, and no images when printing or saving as PDF. This
+  // only removes the easy routes - a screenshot or the browser's developer
+  // tools still get the picture.
   function guard(e) {
-    if (e.target.closest && e.target.closest(".grid, .photos, .project-thumb, .lightbox")) e.preventDefault();
+    var t = e.target;
+    if (t.tagName === "IMG" ||
+        (t.closest && t.closest(".grid, .photos, .project-thumb, .lightbox"))) {
+      e.preventDefault();
+    }
   }
   document.addEventListener("contextmenu", guard);
   document.addEventListener("dragstart", guard);
+
+  // Copying a selection that includes pictures (say, after Select All)
+  // copies its words only.
+  document.addEventListener("copy", function (e) {
+    var sel = window.getSelection();
+    if (!sel || !sel.rangeCount || !e.clipboardData) return;
+    for (var i = 0; i < sel.rangeCount; i++) {
+      if (sel.getRangeAt(i).cloneContents().querySelector("img")) {
+        e.clipboardData.setData("text/plain", sel.toString());
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+
+  // Ctrl+S / Cmd+S would save the whole page, pictures and all.
+  document.addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && (e.key === "s" || e.key === "S")) e.preventDefault();
+  });
 
   /* ---------- lightbox ---------- */
 

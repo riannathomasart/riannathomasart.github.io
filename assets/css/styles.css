@@ -9,11 +9,10 @@
 
   /* "Cosy cottage" palette: warm off-white, ember brown and moss green */
   --bg:        #faf5ec;  /* warm off-white */
-  --bg-sunk:   #f0e6d4;  /* recessed panels: video, portrait */
+  --bg-sunk:   #f0e6d4;  /* behind the video while it loads */
   --fg:        #3a2716;  /* dark walnut - all body text */
   --fg-muted:  #5a4330;
   --line:      #c4a57c;  /* light wood */
-  --line-strong: #8a5a34;/* dark wood - artwork frames */
   --accent:    #7a3f22;  /* ember */
   --moss:      #4f6b3a;
   --mount:     #ffffff;  /* inside the frames, kept white so paper edges blend in */
@@ -149,7 +148,7 @@ a:hover { text-decoration-color: var(--accent); }
    stretched around each piece with border-image. The plain border colour
    is a fallback. background-clip keeps the white mount from showing through
    the frame's soft outer edge as a thin white line. */
-.card-frame, .photos li, .project-thumb, .video {
+.card-frame, .photos li, .project-thumb, .video, .about-photo {
   border: 16px solid #6b4a32;
   border-image: url("../../images/frame-oak.webp") 71 stretch;
   background-clip: padding-box;
@@ -185,7 +184,6 @@ a:hover { text-decoration-color: var(--accent); }
   margin: 0 0 1.2rem;
 }
 .prose p { max-width: 62ch; }
-.socials a { margin-right: 1rem; }
 
 /* ---------- footer ---------- */
 
@@ -206,6 +204,7 @@ a:hover { text-decoration-color: var(--accent); }
    the same black as the text, and `em` sizing keeps them in proportion. */
 .socials a {
   display: inline-flex; align-items: center; gap: 0.45em;
+  margin-right: 1rem;
 }
 .icon {
   width: 1.15em; height: 1.15em;
@@ -282,6 +281,26 @@ body.lb-open { overflow: hidden; }
 /* ---------- about page ---------- */
 
 .about-body p:first-child { margin-top: 0; }
+
+/* A small photo of Rianna's stall, in the thin oak frame (see .card-frame)
+   with a white mount, floated right below the opening line so the text
+   wraps around it. It stays small by request and does not enlarge. The
+   text block is capped so the lines below the photo don't run too long. */
+.about-text { max-width: 46rem; display: flow-root; }
+.about-text p { max-width: none; }
+.about-photo {
+  float: right;
+  width: 240px; max-width: 45%; height: auto;
+  margin: 0.3rem 0 1.25rem 2rem;
+  border-width: 10px;
+  padding: 14px;   /* the white mount */
+  background: var(--mount);
+}
+/* Small phones: too narrow to wrap text beside it, so it sits centred on
+   its own between the opening line and the first paragraph. */
+@media (max-width: 520px) {
+  .about-photo { float: none; display: block; width: 100%; max-width: 240px; margin: 0 auto 1.75rem; }
+}
 
 .lead {
   font-family: var(--font-display);
@@ -531,13 +550,20 @@ body.lb-open { overflow: hidden; }
 
 /* ---------- discourage saving images ---------- */
 
-/* No long-press "Save Image" menu on iPhone and iPad, no dragging the file
-   out, no selecting it. Clicks pass through to the button around each image.
-   main.js blocks the right-click menu. None of this stops a screenshot. */
-.grid img, .photos img, .project-thumb img, .lightbox img {
+/* Every image on the site: no long-press "Save Image" menu on iPhone and
+   iPad, no dragging the file out, no selecting it. Clicks pass through to
+   the button or link around each image. main.js blocks the right-click
+   menu, copying and saving the page. None of this stops a screenshot. */
+img {
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
   -webkit-user-drag: none;
   pointer-events: none;
+}
+
+/* Printing or "Save as PDF" leaves the pictures out (the frames print
+   empty). */
+@media print {
+  img { visibility: hidden !important; }
 }

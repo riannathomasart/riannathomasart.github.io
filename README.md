@@ -124,3 +124,16 @@ to bump by hand.
   with CSS `border-image`. Project photos, videos and the Projects page
   thumbnails use the same frame (add `class="square"` to a thumbnail for a
   square image).
+
+## Image protection
+
+Every image blocks right-click saving, dragging out, long-press saving on
+phones, copying with a text selection, Ctrl/Cmd+S and printing (the rules
+are under "discourage saving images" in `styles.css` and `main.js`). To do
+this, every `img` has `pointer-events: none`, so clicks pass straight
+through it: an image that should do something when clicked must sit inside
+a link or button, as the gallery, photo grids and project thumbnails do.
+None of this stops a screenshot.
+
+The About page photo is deliberately small (520px file, shown at 240px)
+and does not enlarge.
